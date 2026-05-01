@@ -1,0 +1,1793 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>COLOUR CLASH · 颜色挑战</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300;400;500;600;700&family=Quicksand:wght@400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <style>
+    /* ================================================================
+       ROOT · FRIENDLY CARTOON 变量
+       ================================================================ */
+    :root {
+      --bg:           #FFF8EC;
+      --paper:        #FFFFFF;
+      --ink:          #3A3560;
+      --ink-soft:     #7B7AA1;
+      --ink-faint:    #C4C3DC;
+      --red:          #FF5E7A;
+      --blue:         #3DAAFF;
+      --green:        #38C47A;
+      --yellow:       #FFC800;
+      --yellow-ink:   #6B4800;
+      --red-shadow:   #CC1A3A;
+      --blue-shadow:  #0072CC;
+      --green-shadow: #159A52;
+      --yellow-shadow:#B38A00;
+      --accent:       #FF6BAE;
+      --accent2:      #A78BFF;
+      --candy-pink:   #FFD0E2;
+      --candy-blue:   #CDE8FF;
+      --candy-green:  #C8F5DC;
+      --candy-yellow: #FFF0B0;
+      --candy-lavender: #E8DDFF;
+      --rule:         #EDE9FF;
+      --shadow:       0 8px 32px rgba(100,80,200,0.10);
+      --shadow-sm:    0 4px 14px rgba(100,80,200,0.08);
+      --shadow-btn:   0 5px 0;
+      --radius-card:  28px;
+      --radius-btn:   999px;
+      --font-display: 'Fredoka', 'Noto Sans SC', sans-serif;
+      --font-body:    'Quicksand', 'Noto Sans SC', sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { height: 100%; }
+    body {
+      min-height: 100%; width: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-body);
+      font-size: 16px;
+      overflow-x: hidden;
+    }
+
+    /* ============================================================
+       漂浮装饰元素
+       ============================================================ */
+    .deco-layer {
+      position: fixed; inset: 0;
+      pointer-events: none; z-index: 0; overflow: hidden;
+    }
+    .deco-blob {
+      position: absolute; border-radius: 50%;
+      opacity: 0.18; animation: blobFloat 12s ease-in-out infinite;
+    }
+    .blob1 { width: 340px; height: 340px; top: -80px; right: -60px;
+             background: var(--accent); animation-duration: 15s; }
+    .blob2 { width: 220px; height: 220px; bottom: 60px; left: -60px;
+             background: var(--accent2); animation-duration: 11s; animation-delay: -5s; }
+    .blob3 { width: 160px; height: 160px; top: 45%; right: 8%;
+             background: var(--green); animation-duration: 14s; animation-delay: -9s; }
+    .blob4 { width: 100px; height: 100px; bottom: 20%; left: 10%;
+             background: var(--yellow); animation-duration: 10s; animation-delay: -3s; }
+    @keyframes blobFloat {
+      0%, 100% { transform: translate(0,0) scale(1); }
+      33% { transform: translate(18px,-22px) scale(1.04); }
+      66% { transform: translate(-12px,16px) scale(0.96); }
+    }
+
+    .deco-star {
+      position: absolute; font-size: 24px; opacity: 0.25;
+      animation: starSpin 10s linear infinite;
+    }
+    @keyframes starSpin {
+      0% { transform: rotate(0deg) translateY(0); }
+      50% { transform: rotate(180deg) translateY(-16px); }
+      100% { transform: rotate(360deg) translateY(0); }
+    }
+
+    /* ============================================================
+       角标 / 静音开关
+       ============================================================ */
+    .corner-mark {
+      position: fixed; top: 16px; left: 20px;
+      font-family: var(--font-body); font-size: 11px;
+      font-weight: 600; letter-spacing: 0.1em;
+      color: var(--ink-faint); pointer-events: none; z-index: 200;
+    }
+    .corner-right {
+      position: fixed; top: 14px; right: 18px;
+      display: flex; align-items: center; gap: 10px; z-index: 200;
+    }
+    .sound-toggle {
+      font-family: var(--font-body); font-size: 13px; font-weight: 600;
+      color: var(--ink-soft); background: var(--paper);
+      border: 2px solid var(--rule); border-radius: var(--radius-btn);
+      padding: 5px 14px; cursor: pointer;
+      transition: all 0.2s;
+    }
+    .sound-toggle:hover { border-color: var(--accent); color: var(--accent); }
+    .sound-toggle.muted { opacity: 0.5; }
+
+    /* ============================================================
+       页面系统
+       ============================================================ */
+    .page {
+      display: none; min-height: 100vh; min-height: 100dvh;
+      width: 100%; position: relative;
+    }
+    .page.active { display: flex; }
+
+    /* ============================================================
+       欢迎页
+       ============================================================ */
+    #welcome-page {
+      flex-direction: column; justify-content: flex-start;
+      overflow-y: auto;
+    }
+    .welcome-wrap {
+      max-width: 1020px; margin: 0 auto;
+      padding: 72px 48px 60px; width: 100%;
+      position: relative; z-index: 1;
+    }
+    .welcome-tag {
+      display: inline-block;
+      font-family: var(--font-body); font-size: 12px; font-weight: 700;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      background: var(--candy-lavender); color: var(--accent2);
+      border-radius: var(--radius-btn); padding: 5px 16px;
+      margin-bottom: 22px;
+    }
+    .hero-title {
+      font-family: var(--font-display); font-weight: 700;
+      font-size: clamp(52px, 9vw, 108px); line-height: 0.96;
+      letter-spacing: -0.01em; margin-bottom: 6px;
+    }
+    .hero-title .t-red    { color: var(--red); }
+    .hero-title .t-blue   { color: var(--blue); }
+    .hero-title .t-green  { color: var(--green); }
+    .hero-title .t-yellow { color: var(--yellow); }
+    .hero-sub {
+      font-size: clamp(16px, 2.4vw, 22px); font-weight: 500;
+      color: var(--ink-soft); margin-top: 18px; max-width: 660px;
+      line-height: 1.55;
+    }
+
+    /* 欢迎表单 */
+    .welcome-form {
+      background: var(--paper); border-radius: var(--radius-card);
+      padding: 32px 34px; margin-top: 44px;
+      max-width: 520px; box-shadow: var(--shadow);
+    }
+    .form-tag {
+      display: inline-block; font-size: 12px; font-weight: 700;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--accent); background: var(--candy-pink);
+      border-radius: var(--radius-btn); padding: 4px 14px;
+      margin-bottom: 10px;
+    }
+    .form-title {
+      font-family: var(--font-display); font-size: 22px; font-weight: 600;
+      margin-bottom: 4px; color: var(--ink);
+    }
+    .form-note {
+      font-size: 12px; font-weight: 500; color: var(--ink-faint);
+      margin-bottom: 24px; letter-spacing: 0.05em;
+    }
+    .form-fields { display: flex; flex-direction: column; gap: 20px; }
+    .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .field-label {
+      display: block; font-size: 12px; font-weight: 700;
+      color: var(--ink-soft); margin-bottom: 8px;
+      letter-spacing: 0.06em; text-transform: uppercase;
+    }
+    .field-input {
+      width: 100%; padding: 12px 16px;
+      background: var(--bg); border: 2px solid var(--rule);
+      border-radius: 14px; font-family: var(--font-body);
+      font-size: 15px; font-weight: 500; color: var(--ink);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .field-input:focus {
+      outline: none; border-color: var(--accent);
+      box-shadow: 0 0 0 4px var(--candy-pink);
+    }
+    .field-input::placeholder { color: var(--ink-faint); }
+    .field-select {
+      width: 100%; padding: 12px 36px 12px 16px;
+      background: var(--bg); border: 2px solid var(--rule);
+      border-radius: 14px; font-family: var(--font-body);
+      font-size: 15px; font-weight: 500; color: var(--ink);
+      -webkit-appearance: none; appearance: none;
+      background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23A78BFF' fill='none' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 14px center;
+      transition: border-color 0.2s;
+    }
+    .field-select:focus { outline: none; border-color: var(--accent); }
+    .field-select option { background: white; }
+    .radio-group { display: flex; gap: 8px; flex-wrap: wrap; padding-top: 2px; }
+    .radio-chip {
+      cursor: pointer; user-select: none;
+      font-size: 13px; font-weight: 600;
+      padding: 7px 16px; border-radius: var(--radius-btn);
+      border: 2px solid var(--rule); color: var(--ink-soft);
+      background: var(--bg); transition: all 0.15s ease; position: relative;
+    }
+    .radio-chip:hover { border-color: var(--accent); color: var(--accent); }
+    .radio-chip input { position: absolute; opacity: 0; pointer-events: none; }
+    .radio-chip.checked,
+    .radio-chip:has(input:checked) {
+      background: var(--candy-pink); border-color: var(--accent);
+      color: var(--accent);
+    }
+    .field-error { font-size: 13px; font-weight: 600; color: var(--red); margin-top: 6px; min-height: 18px; }
+
+    /* 按钮 */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      gap: 8px; border: none; cursor: pointer;
+      font-family: var(--font-display); font-weight: 600;
+      font-size: 18px; border-radius: var(--radius-btn);
+      padding: 14px 32px; transition: transform 0.12s, box-shadow 0.12s;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: white;
+      box-shadow: 0 5px 0 #C04490;
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 7px 0 #C04490; }
+    .btn-primary:active { transform: translateY(2px); box-shadow: 0 2px 0 #C04490; }
+    .btn-ghost {
+      background: var(--paper); color: var(--ink-soft);
+      border: 2px solid var(--rule);
+      box-shadow: 0 3px 0 var(--rule);
+    }
+    .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+    .welcome-footer {
+      margin-top: 36px; position: relative; z-index: 1;
+      font-size: 13px; font-weight: 500; color: var(--ink-faint);
+      line-height: 2;
+    }
+
+    /* ============================================================
+       说明页
+       ============================================================ */
+    #instructions-page {
+      flex-direction: column; justify-content: flex-start; overflow-y: auto;
+    }
+    .instr-wrap {
+      max-width: 900px; margin: 0 auto;
+      padding: 72px 48px 60px; width: 100%;
+      position: relative; z-index: 1;
+    }
+    .instr-tag {
+      display: inline-block; font-size: 12px; font-weight: 700;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--blue); background: var(--candy-blue);
+      border-radius: var(--radius-btn); padding: 4px 14px; margin-bottom: 18px;
+    }
+    .instr-title {
+      font-family: var(--font-display); font-size: clamp(38px, 6vw, 72px);
+      font-weight: 700; line-height: 1; margin-bottom: 28px;
+    }
+
+    /* 颜色规则展示 */
+    .rule-card {
+      background: var(--paper); border-radius: var(--radius-card);
+      padding: 24px 28px; box-shadow: var(--shadow-sm);
+      margin-bottom: 12px;
+    }
+    .rule-card-title {
+      font-family: var(--font-display); font-size: 18px; font-weight: 600;
+      margin-bottom: 16px; color: var(--ink);
+      display: flex; align-items: center; gap: 8px;
+    }
+    .rule-icon { font-size: 22px; }
+
+    /* Congruent vs Incongruent 演示 */
+    .demo-compare {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+      margin: 28px 0;
+    }
+    .demo-item {
+      background: var(--paper); border-radius: 20px;
+      padding: 20px 16px; text-align: center;
+      box-shadow: var(--shadow-sm);
+      border: 2px solid transparent;
+    }
+    .demo-item.cong  { border-color: var(--candy-green); }
+    .demo-item.incong { border-color: var(--candy-pink); }
+    .demo-item.neut  { border-color: var(--candy-blue); }
+    .demo-type {
+      font-size: 11px; font-weight: 700; letter-spacing: 0.1em;
+      text-transform: uppercase; margin-bottom: 12px;
+      padding: 3px 12px; border-radius: var(--radius-btn);
+      display: inline-block;
+    }
+    .demo-type.cong  { background: var(--candy-green); color: #1A6B3A; }
+    .demo-type.incong { background: var(--candy-pink); color: #8B0032; }
+    .demo-type.neut  { background: var(--candy-blue); color: #004B8B; }
+    .demo-stim {
+      font-family: var(--font-display); font-size: 64px; font-weight: 700;
+      line-height: 1; margin: 12px 0;
+    }
+    .demo-hint {
+      font-size: 14px; font-weight: 600; color: var(--ink-soft);
+      margin-top: 10px; line-height: 1.4;
+    }
+    .demo-hint strong { color: var(--ink); }
+
+    /* 按键说明 */
+    .keys-row {
+      display: flex; gap: 10px; flex-wrap: wrap; margin: 12px 0 4px;
+    }
+    .key-demo {
+      display: flex; flex-direction: column; align-items: center; gap: 5px;
+    }
+    .key-badge {
+      font-family: var(--font-display); font-size: 22px; font-weight: 700;
+      width: 54px; height: 54px; border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      color: white; box-shadow: var(--shadow-btn);
+    }
+    .key-badge.red    { background: var(--red);   box-shadow-color: var(--red-shadow); }
+    .key-badge.blue   { background: var(--blue);  box-shadow-color: var(--blue-shadow); }
+    .key-badge.green  { background: var(--green); box-shadow-color: var(--green-shadow); }
+    .key-badge.yellow { background: var(--yellow); color: var(--yellow-ink); box-shadow-color: var(--yellow-shadow); }
+    .key-num {
+      font-size: 13px; font-weight: 700; color: var(--ink-faint);
+      letter-spacing: 0.06em;
+    }
+
+    .instr-bottom { display: flex; justify-content: flex-end; margin-top: 16px; }
+
+    /* ============================================================
+       Block 过渡页
+       ============================================================ */
+    #block-intro-page {
+      flex-direction: column; align-items: center; justify-content: center;
+    }
+    .block-intro-wrap {
+      max-width: 560px; padding: 40px 28px;
+      display: flex; flex-direction: column; align-items: center;
+      text-align: center; position: relative; z-index: 1;
+    }
+    .block-intro-emoji { font-size: 80px; margin-bottom: 16px; animation: emojiBounce 2s ease-in-out infinite; }
+    @keyframes emojiBounce {
+      0%, 100% { transform: translateY(0) rotate(-4deg); }
+      50% { transform: translateY(-12px) rotate(4deg); }
+    }
+    .block-intro-badge {
+      font-size: 12px; font-weight: 700; letter-spacing: 0.12em;
+      text-transform: uppercase; border-radius: var(--radius-btn);
+      padding: 5px 18px; margin-bottom: 16px;
+    }
+    .block-intro-badge.practice { background: var(--candy-yellow); color: #7A5800; }
+    .block-intro-badge.test     { background: var(--candy-lavender); color: #5030A0; }
+    .block-intro-title {
+      font-family: var(--font-display); font-size: 44px; font-weight: 700;
+      line-height: 1.1; margin-bottom: 16px; color: var(--ink);
+    }
+    .block-intro-desc {
+      font-size: 17px; font-weight: 500; color: var(--ink-soft);
+      line-height: 1.6; max-width: 460px; margin-bottom: 24px;
+    }
+    .block-intro-meta {
+      font-size: 14px; font-weight: 600; color: var(--ink-faint);
+      margin-bottom: 32px; letter-spacing: 0.04em;
+    }
+    .block-dots { display: flex; gap: 8px; margin-bottom: 30px; }
+    .block-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      border: 2px solid var(--rule); background: transparent;
+      transition: all 0.3s;
+    }
+    .block-dot.done   { background: var(--green); border-color: var(--green); }
+    .block-dot.active { background: var(--accent); border-color: var(--accent);
+                        animation: dotBounce 0.8s ease-in-out infinite alternate; }
+    @keyframes dotBounce { from { transform: scale(1); } to { transform: scale(1.4); } }
+
+    /* ============================================================
+       任务页
+       ============================================================ */
+    #task-page {
+      flex-direction: column;
+      height: 100vh; height: 100dvh; overflow: hidden;
+    }
+
+    /* HUD */
+    .task-hud {
+      flex-shrink: 0; display: flex; align-items: center;
+      padding: 10px 20px; gap: 16px;
+      background: var(--paper); border-bottom: 2px solid var(--rule);
+    }
+    .hud-block-badge {
+      font-size: 12px; font-weight: 700; letter-spacing: 0.1em;
+      text-transform: uppercase; border-radius: var(--radius-btn);
+      padding: 4px 14px; white-space: nowrap;
+    }
+    .hud-block-badge.practice { background: var(--candy-yellow); color: #7A5800; }
+    .hud-block-badge.test     { background: var(--candy-lavender); color: #5030A0; }
+    .hud-progress-wrap { flex: 1; display: flex; flex-direction: column; gap: 4px; min-width: 80px; }
+    .hud-progress-label {
+      font-size: 11px; font-weight: 600; color: var(--ink-faint);
+      letter-spacing: 0.05em;
+    }
+    .hud-progress-track {
+      height: 8px; border-radius: 999px;
+      background: var(--rule); overflow: hidden;
+    }
+    .hud-progress-fill {
+      height: 100%; border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      transition: width 0.3s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    .hud-counter {
+      font-family: var(--font-display); font-size: 15px; font-weight: 600;
+      color: var(--ink-soft); white-space: nowrap;
+    }
+
+    /* 刺激台 */
+    .task-stage {
+      flex: 1; display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 0; padding: 20px; position: relative;
+      overflow: hidden;
+    }
+
+    /* 刺激卡片 */
+    .stim-card {
+      background: var(--paper);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow);
+      padding: 40px 60px;
+      min-width: 240px; min-height: 180px;
+      display: flex; align-items: center; justify-content: center;
+      position: relative; margin-bottom: 32px;
+      transition: transform 0.1s;
+    }
+    .stim-card.pop-anim { animation: cardPop 0.18s cubic-bezier(0.34,1.56,0.64,1) forwards; }
+    @keyframes cardPop {
+      0%   { transform: scale(0.82); opacity: 0.6; }
+      100% { transform: scale(1);   opacity: 1; }
+    }
+    .stim-word {
+      font-family: var(--font-display); font-size: clamp(80px,16vw,140px);
+      font-weight: 700; line-height: 1;
+      transition: opacity 0.05s;
+      user-select: none;
+    }
+
+    /* 练习反馈覆盖 */
+    .feedback-overlay {
+      position: absolute; inset: 0;
+      border-radius: var(--radius-card);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 6px;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.12s;
+    }
+    .feedback-overlay.visible { opacity: 1; }
+    .feedback-overlay.correct { background: rgba(56,196,122,0.92); }
+    .feedback-overlay.wrong   { background: rgba(255,94,122,0.92); }
+    .feedback-overlay.timeout { background: rgba(255,200,0,0.92); }
+    .feedback-icon { font-size: 52px; }
+    .feedback-label {
+      font-family: var(--font-display); font-size: 20px; font-weight: 700;
+      color: white; text-align: center; line-height: 1.3;
+    }
+    .feedback-hint {
+      font-size: 14px; font-weight: 600; color: rgba(255,255,255,0.85);
+      text-align: center;
+    }
+
+    /* 响应按钮区 */
+    .resp-area {
+      display: flex; flex-direction: column;
+      align-items: center; gap: 10px;
+    }
+    .resp-hint-text {
+      font-size: 14px; font-weight: 600; color: var(--ink-faint);
+      letter-spacing: 0.04em;
+    }
+    .resp-buttons {
+      display: flex; gap: 14px; flex-wrap: wrap; justify-content: center;
+    }
+    .resp-btn {
+      display: flex; flex-direction: column; align-items: center; gap: 5px;
+      padding: 16px 22px; border-radius: var(--radius-btn);
+      border: none; cursor: pointer; min-width: 90px;
+      font-family: var(--font-display); font-size: 26px; font-weight: 700;
+      color: white;
+      transition: transform 0.12s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.12s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .resp-btn .btn-key {
+      font-size: 11px; font-weight: 700; color: rgba(255,255,255,0.7);
+      letter-spacing: 0.08em;
+    }
+    .resp-btn:hover  { transform: translateY(-4px); }
+    .resp-btn:active { transform: translateY(2px); }
+    .resp-btn.flash  { animation: btnFlash 0.25s ease-out forwards; }
+    @keyframes btnFlash {
+      0%   { transform: scale(0.9); }
+      50%  { transform: scale(1.12); }
+      100% { transform: scale(1); }
+    }
+    .resp-btn.red    { background: var(--red);   box-shadow: 0 5px 0 var(--red-shadow);    }
+    .resp-btn.blue   { background: var(--blue);  box-shadow: 0 5px 0 var(--blue-shadow);   }
+    .resp-btn.green  { background: var(--green); box-shadow: 0 5px 0 var(--green-shadow);  }
+    .resp-btn.yellow { background: var(--yellow); color: var(--yellow-ink); box-shadow: 0 5px 0 var(--yellow-shadow); }
+    .resp-btn.yellow .btn-key { color: rgba(107,72,0,0.6); }
+
+    /* 超时提醒 */
+    .timeout-bar {
+      width: 100%; max-width: 300px;
+      height: 6px; border-radius: 999px;
+      background: var(--rule); overflow: hidden; margin-bottom: 4px;
+    }
+    .timeout-fill {
+      height: 100%; border-radius: 999px;
+      background: linear-gradient(90deg, var(--green), var(--yellow), var(--red));
+      transition: width linear;
+    }
+
+    /* ============================================================
+       结果页
+       ============================================================ */
+    #results-page {
+      flex-direction: column; justify-content: flex-start; overflow-y: auto;
+    }
+    .results-wrap {
+      max-width: 1020px; margin: 0 auto;
+      padding: 60px 48px 80px; width: 100%;
+      position: relative; z-index: 1;
+    }
+    .results-tag {
+      display: inline-block; font-size: 12px; font-weight: 700;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--accent); background: var(--candy-pink);
+      border-radius: var(--radius-btn); padding: 4px 14px; margin-bottom: 18px;
+    }
+    .results-title {
+      font-family: var(--font-display); font-size: clamp(36px,6vw,72px);
+      font-weight: 700; line-height: 1; margin-bottom: 10px;
+    }
+    .results-subtitle {
+      font-size: 17px; font-weight: 500; color: var(--ink-soft);
+      margin-bottom: 36px;
+    }
+
+    /* Stroop 效应卡片 */
+    .stroop-hero {
+      background: var(--paper); border-radius: var(--radius-card);
+      padding: 32px 36px; box-shadow: var(--shadow);
+      margin-bottom: 24px;
+      display: grid; grid-template-columns: auto 1fr; gap: 32px;
+      align-items: center;
+    }
+    .stroop-effect-val {
+      font-family: var(--font-display); font-size: 72px; font-weight: 700;
+      line-height: 1; color: var(--red);
+    }
+    .stroop-effect-unit {
+      font-size: 18px; font-weight: 600; color: var(--ink-soft);
+      margin-top: 4px;
+    }
+    .stroop-effect-label {
+      font-size: 12px; font-weight: 700; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--accent);
+      background: var(--candy-pink); border-radius: var(--radius-btn);
+      padding: 4px 12px; margin-bottom: 8px; display: inline-block;
+    }
+    .stroop-desc { font-size: 15px; font-weight: 500; color: var(--ink-soft); line-height: 1.55; }
+    .stroop-stats {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+      margin-bottom: 28px;
+    }
+    .stat-card {
+      background: var(--paper); border-radius: 20px;
+      padding: 20px 18px; box-shadow: var(--shadow-sm);
+      text-align: center;
+    }
+    .stat-val {
+      font-family: var(--font-display); font-size: 36px; font-weight: 700;
+      line-height: 1; margin-bottom: 6px;
+    }
+    .stat-label {
+      font-size: 12px; font-weight: 700; letter-spacing: 0.08em;
+      text-transform: uppercase; color: var(--ink-faint);
+    }
+    .stat-card.cong  .stat-val { color: var(--green); }
+    .stat-card.neut  .stat-val { color: var(--blue); }
+    .stat-card.incong .stat-val { color: var(--red); }
+
+    /* SVG 条形图 */
+    .chart-card {
+      background: var(--paper); border-radius: var(--radius-card);
+      padding: 28px 24px; box-shadow: var(--shadow-sm); margin-bottom: 28px;
+    }
+    .chart-label-top {
+      font-size: 12px; font-weight: 700; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--ink-faint); margin-bottom: 14px;
+    }
+    #rtChart { width: 100%; display: block; }
+
+    /* 明细表 */
+    .detail-card {
+      background: var(--paper); border-radius: var(--radius-card);
+      padding: 24px; box-shadow: var(--shadow-sm); margin-bottom: 28px;
+      overflow-x: auto;
+    }
+    .detail-table {
+      width: 100%; border-collapse: collapse;
+      font-size: 14px; font-weight: 500;
+    }
+    .detail-table th {
+      font-size: 11px; font-weight: 700; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--ink-faint);
+      padding: 8px 14px 14px; text-align: left;
+      border-bottom: 2px solid var(--rule);
+    }
+    .detail-table td {
+      padding: 12px 14px; border-bottom: 1px solid var(--rule);
+      color: var(--ink-soft);
+    }
+    .detail-table td:first-child { font-weight: 700; color: var(--ink); }
+    .td-cong  { color: var(--green) !important; }
+    .td-neut  { color: var(--blue) !important; }
+    .td-incong{ color: var(--red) !important; }
+
+    /* 操作按钮 */
+    .results-actions { display: flex; gap: 14px; flex-wrap: wrap; }
+
+    /* ============================================================
+       星星评分（结果页顶部）
+       ============================================================ */
+    .star-row { display: flex; gap: 4px; margin-bottom: 12px; }
+    .star { font-size: 36px; filter: grayscale(1) opacity(0.25);
+            transition: filter 0.4s, transform 0.4s;
+            animation: none; }
+    .star.lit { filter: none; animation: starPop 0.5s cubic-bezier(0.34,1.56,0.64,1) both; }
+    @keyframes starPop {
+      0%   { transform: scale(0.3) rotate(-20deg); }
+      70%  { transform: scale(1.25) rotate(8deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    /* ============================================================
+       响应式
+       ============================================================ */
+    @media (max-width: 960px) {
+      .welcome-wrap, .instr-wrap, .results-wrap { padding-left: 28px; padding-right: 28px; }
+      .demo-compare { grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+      .stroop-hero { grid-template-columns: 1fr; gap: 16px; }
+      .stroop-stats { grid-template-columns: repeat(3,1fr); gap: 10px; }
+    }
+    @media (max-width: 640px) {
+      .welcome-wrap, .instr-wrap, .results-wrap { padding: 52px 16px 40px; }
+      .hero-title { font-size: 52px; }
+      .welcome-form { padding: 22px 18px; margin-top: 28px; }
+      .form-grid-2 { grid-template-columns: 1fr; gap: 16px; }
+      .demo-compare { grid-template-columns: 1fr; }
+      .stim-card { padding: 28px 36px; margin-bottom: 20px; }
+      .stim-word { font-size: 80px; }
+      .resp-buttons { gap: 10px; }
+      .resp-btn { min-width: 76px; padding: 14px 16px; font-size: 22px; }
+      .stroop-stats { grid-template-columns: 1fr; }
+      .results-actions { flex-direction: column; }
+      .results-actions .btn { width: 100%; }
+      .task-hud { gap: 10px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- 漂浮装饰 -->
+<div class="deco-layer" aria-hidden="true">
+  <div class="deco-blob blob1"></div>
+  <div class="deco-blob blob2"></div>
+  <div class="deco-blob blob3"></div>
+  <div class="deco-blob blob4"></div>
+  <div class="deco-star" style="top:12%;left:4%;animation-delay:-2s">⭐</div>
+  <div class="deco-star" style="top:72%;right:6%;animation-delay:-6s;font-size:18px">🌟</div>
+  <div class="deco-star" style="top:30%;right:3%;animation-delay:-4s;font-size:16px">✨</div>
+</div>
+
+<div class="corner-mark">COLOUR CLASH</div>
+<div class="corner-right">
+  <button class="sound-toggle" id="soundToggle">🔊 <span class="sound-state">ON</span></button>
+</div>
+
+
+<!-- ============================================================
+     页面 1 · WELCOME
+     ============================================================ -->
+<section class="page active" id="welcome-page">
+  <div class="welcome-wrap">
+    <div class="welcome-tag">⭐ 经典颜色命名任务</div>
+    <h1 class="hero-title">
+      <span class="t-red">C</span><span class="t-blue">O</span><span class="t-green">L</span><span class="t-yellow">O</span><span class="t-red">U</span><span class="t-blue">R</span><br>
+      <span class="t-green">C</span><span class="t-yellow">L</span><span class="t-red">A</span><span class="t-blue">S</span><span class="t-green">H</span>
+    </h1>
+    <p class="hero-sub">
+      看到词语，说出它的<strong>颜色</strong>——但小心，单词本身会捣乱！🎉
+    </p>
+
+    <div class="welcome-form">
+      <div class="form-tag">🌈 欢迎参与</div>
+      <h2 class="form-title">告诉我们你是谁吧</h2>
+      <p class="form-note">所有信息均可不填，直接点「开始」也 OK！</p>
+      <div class="form-fields">
+        <div>
+          <label class="field-label" for="pidInput">Participant ID · 被试编号</label>
+          <input type="text" id="pidInput" class="field-input" placeholder="例如 P001（可留空）" maxlength="40" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="form-grid-2">
+          <div>
+            <label class="field-label">Gender · 性别</label>
+            <div class="radio-group">
+              <label class="radio-chip"><input type="radio" name="gender" value="male"><span>男</span></label>
+              <label class="radio-chip"><input type="radio" name="gender" value="female"><span>女</span></label>
+              <label class="radio-chip"><input type="radio" name="gender" value="other"><span>其他</span></label>
+              <label class="radio-chip"><input type="radio" name="gender" value="prefer_not"><span>不透露</span></label>
+            </div>
+          </div>
+          <div>
+            <label class="field-label" for="ageInput">Age · 年龄</label>
+            <input type="number" id="ageInput" class="field-input" placeholder="例如 20" min="1" max="120">
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div>
+            <label class="field-label">Handedness · 利手</label>
+            <div class="radio-group">
+              <label class="radio-chip"><input type="radio" name="hand" value="right"><span>右</span></label>
+              <label class="radio-chip"><input type="radio" name="hand" value="left"><span>左</span></label>
+              <label class="radio-chip"><input type="radio" name="hand" value="both"><span>双</span></label>
+            </div>
+          </div>
+          <div>
+            <label class="field-label" for="eduInput">Education · 教育程度</label>
+            <select id="eduInput" class="field-select">
+              <option value="">— 不填写 —</option>
+              <option value="middle_school">初中及以下</option>
+              <option value="high_school">高中</option>
+              <option value="college">大学 / 大专</option>
+              <option value="master">硕士</option>
+              <option value="doctorate">博士及以上</option>
+              <option value="other">其他</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="field-error" id="formError"></div>
+      <button class="btn btn-primary" id="toInstrBtn" style="margin-top:24px;width:100%;font-size:18px;">
+        开始冒险 🚀
+      </button>
+    </div>
+
+    <p class="welcome-footer">
+      预计用时约 5–8 分钟  ·  共 2 个阶段，72 试次<br>
+      Stroop (1935) · MacLeod (1991, Psychological Bulletin)
+    </p>
+  </div>
+</section>
+
+
+<!-- ============================================================
+     页面 2 · INSTRUCTIONS
+     ============================================================ -->
+<section class="page" id="instructions-page">
+  <div class="instr-wrap">
+    <div class="instr-tag">📖 任务说明</div>
+    <h1 class="instr-title">怎么玩？🎮</h1>
+
+    <div class="rule-card">
+      <div class="rule-card-title">
+        <span class="rule-icon">🎨</span>
+        按「墨水颜色」——忽略词语的意思！
+      </div>
+      <p style="font-size:15px;font-weight:500;color:var(--ink-soft);line-height:1.6;">
+        屏幕中央会出现一个词，你的任务是判断它的<strong>颜色</strong>（油墨颜色），
+        然后点击下方对应颜色的按钮（或按数字键）。<br>
+        <span style="color:var(--red);">⚠️ 注意：忽略词语本身的含义！</span>
+      </p>
+    </div>
+
+    <div class="demo-compare" style="margin-top:20px;">
+      <!-- 相容 -->
+      <div class="demo-item cong">
+        <span class="demo-type cong">😊 相容</span>
+        <div class="demo-stim" id="demoCong"></div>
+        <div class="demo-hint">颜色和意思一样<br><strong>→ 比较容易！</strong></div>
+      </div>
+      <!-- 不相容 -->
+      <div class="demo-item incong">
+        <span class="demo-type incong">😵 不相容</span>
+        <div class="demo-stim" id="demoIncong"></div>
+        <div class="demo-hint">颜色和意思冲突<br><strong>→ 需要专注！</strong></div>
+      </div>
+      <!-- 中性 -->
+      <div class="demo-item neut">
+        <span class="demo-type neut">😐 中性</span>
+        <div class="demo-stim" id="demoNeut"></div>
+        <div class="demo-hint">无意义符号<br><strong>→ 只看颜色</strong></div>
+      </div>
+    </div>
+
+    <div class="rule-card" style="margin-top:4px;">
+      <div class="rule-card-title"><span class="rule-icon">🎹</span>按键一览</div>
+      <div class="keys-row">
+        <div class="key-demo">
+          <div class="key-badge red">红</div>
+          <div class="key-num">键 1</div>
+        </div>
+        <div class="key-demo">
+          <div class="key-badge blue">蓝</div>
+          <div class="key-num">键 2</div>
+        </div>
+        <div class="key-demo">
+          <div class="key-badge green">绿</div>
+          <div class="key-num">键 3</div>
+        </div>
+        <div class="key-demo">
+          <div class="key-badge yellow">黄</div>
+          <div class="key-num">键 4</div>
+        </div>
+      </div>
+      <p style="margin-top:12px;font-size:14px;font-weight:500;color:var(--ink-soft);">
+        手机 / 平板：直接点击颜色按钮即可 👆
+      </p>
+    </div>
+
+    <div class="instr-bottom">
+      <button class="btn btn-primary" id="toBlockBtn">好，明白了！✨</button>
+    </div>
+  </div>
+</section>
+
+
+<!-- ============================================================
+     页面 3 · BLOCK INTRO
+     ============================================================ -->
+<section class="page" id="block-intro-page">
+  <div class="block-intro-wrap">
+    <div class="block-dots" id="blockDots"></div>
+    <div class="block-intro-emoji" id="introEmoji">🌱</div>
+    <div class="block-intro-badge" id="introBadge">练习</div>
+    <h2 class="block-intro-title" id="introTitle">练习一下！</h2>
+    <p class="block-intro-desc" id="introDesc">先热身 12 次，每次会告诉你对不对。</p>
+    <p class="block-intro-meta" id="introMeta">12 试次 · 有反馈</p>
+    <button class="btn btn-primary" id="startBlockBtn" style="font-size:20px;padding:16px 40px;">
+      准备好了！🎯
+    </button>
+  </div>
+</section>
+
+
+<!-- ============================================================
+     页面 4 · TASK
+     ============================================================ -->
+<section class="page" id="task-page">
+  <!-- HUD -->
+  <div class="task-hud">
+    <div class="hud-block-badge" id="hudBadge">PRACTICE</div>
+    <div class="hud-progress-wrap">
+      <div class="hud-progress-label" id="hudProgressLabel">Trial 1 / 12</div>
+      <div class="hud-progress-track">
+        <div class="hud-progress-fill" id="hudProgressFill" style="width:0%"></div>
+      </div>
+    </div>
+    <div class="hud-counter" id="hudCounter">1 / 12</div>
+  </div>
+
+  <!-- 刺激台 -->
+  <div class="task-stage" id="taskStage">
+    <!-- 超时进度条 -->
+    <div class="timeout-bar" id="timeoutBar" style="display:none;">
+      <div class="timeout-fill" id="timeoutFill" style="width:100%"></div>
+    </div>
+
+    <!-- 刺激卡片 -->
+    <div class="stim-card" id="stimCard">
+      <div class="stim-word" id="stimWord"></div>
+      <!-- 练习反馈层 -->
+      <div class="feedback-overlay" id="feedbackOverlay">
+        <div class="feedback-icon" id="feedbackIcon"></div>
+        <div class="feedback-label" id="feedbackLabel"></div>
+        <div class="feedback-hint" id="feedbackHint"></div>
+      </div>
+    </div>
+
+    <!-- 响应按钮区 -->
+    <div class="resp-area">
+      <div class="resp-hint-text">👇 按词语的<strong>颜色</strong>，键盘 1 / 2 / 3 / 4</div>
+      <div class="resp-buttons">
+        <button class="resp-btn red"    data-color="red"    id="btnRed">
+          红<span class="btn-key">KEY 1</span>
+        </button>
+        <button class="resp-btn blue"   data-color="blue"   id="btnBlue">
+          蓝<span class="btn-key">KEY 2</span>
+        </button>
+        <button class="resp-btn green"  data-color="green"  id="btnGreen">
+          绿<span class="btn-key">KEY 3</span>
+        </button>
+        <button class="resp-btn yellow" data-color="yellow" id="btnYellow">
+          黄<span class="btn-key">KEY 4</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ============================================================
+     页面 5 · RESULTS
+     ============================================================ -->
+<section class="page" id="results-page">
+  <div class="results-wrap">
+    <div class="results-tag">🎉 实验完成！</div>
+    <div class="star-row" id="starRow">
+      <div class="star" id="star1">⭐</div>
+      <div class="star" id="star2">⭐</div>
+      <div class="star" id="star3">⭐</div>
+    </div>
+    <h1 class="results-title" id="resultsTitle">干得漂亮！</h1>
+    <p class="results-subtitle" id="resultsSub">以下是你的成绩分析 👀</p>
+
+    <!-- Stroop 效应主卡 -->
+    <div class="stroop-hero">
+      <div>
+        <div class="stroop-effect-val" id="stroopEffectVal">—</div>
+        <div class="stroop-effect-unit">ms Stroop 干扰效应</div>
+      </div>
+      <div>
+        <div class="stroop-effect-label">STROOP EFFECT</div>
+        <p class="stroop-desc" id="stroopDesc">
+          不相容条件下的反应时比相容条件慢了多少毫秒。这是「词义」干扰「颜色命名」的直接证据。
+        </p>
+      </div>
+    </div>
+
+    <!-- 三条件 RT 卡片 -->
+    <div class="stroop-stats">
+      <div class="stat-card cong">
+        <div class="stat-val" id="rtCong">—</div>
+        <div class="stat-label">相容 RT (ms)</div>
+      </div>
+      <div class="stat-card neut">
+        <div class="stat-val" id="rtNeut">—</div>
+        <div class="stat-label">中性 RT (ms)</div>
+      </div>
+      <div class="stat-card incong">
+        <div class="stat-val" id="rtIncong">—</div>
+        <div class="stat-label">不相容 RT (ms)</div>
+      </div>
+    </div>
+
+    <!-- RT 条形图 -->
+    <div class="chart-card">
+      <div class="chart-label-top">— 三条件平均反应时对比（仅正式测试）</div>
+      <svg id="rtChart" height="200" aria-label="reaction time bar chart"></svg>
+    </div>
+
+    <!-- 明细表 -->
+    <div class="detail-card">
+      <div class="chart-label-top" style="margin-bottom:14px;">— 分条件详细数据（正式测试）</div>
+      <table class="detail-table">
+        <thead>
+          <tr>
+            <th>条件</th><th>试次数</th><th>正确数</th><th>错误数</th>
+            <th>超时数</th><th>正确率</th><th>均值 RT (ms)</th><th>促进效应</th>
+          </tr>
+        </thead>
+        <tbody id="detailBody"></tbody>
+      </table>
+    </div>
+
+    <div class="results-actions">
+      <button class="btn btn-primary" id="exportBtn">📥 导出 CSV</button>
+      <button class="btn btn-ghost" id="restartBtn">↺ 重新开始</button>
+    </div>
+  </div>
+</section>
+
+
+<!-- ============================================================
+     JavaScript
+     ============================================================ -->
+<script>
+(function () {
+  'use strict';
+
+  /* =============================================================
+     CONFIG · 所有可调参数
+     ============================================================= */
+  const CONFIG = {
+    // 4 种颜色：名称、颜色 id、HEX、键盘键
+    COLORS: [
+      { name: '红', id: 'red',    hex: '#FF5E7A', key: '1', shadowHex: '#CC1A3A' },
+      { name: '蓝', id: 'blue',   hex: '#3DAAFF', key: '2', shadowHex: '#0072CC' },
+      { name: '绿', id: 'green',  hex: '#38C47A', key: '3', shadowHex: '#159A52' },
+      { name: '黄', id: 'yellow', hex: '#FFC800', key: '4', shadowHex: '#B38A00' },
+    ],
+
+    // 中性刺激词
+    NEUTRAL_STIM: '●●●',
+
+    // 时间参数（毫秒）
+    MAX_RT_MS:    3000,   // 最大反应时窗口（超出 = timeout）
+    FEEDBACK_MS:  800,    // 练习反馈持续时长
+    ITI_MS:       400,    // 试次间隔（注视点 / 空屏）
+
+    // Block 配置：每条件的试次数
+    BLOCKS: [
+      { id: 1, type: 'practice', trialsPerCondition: 4,  label: '练习' },
+      { id: 2, type: 'test',     trialsPerCondition: 20, label: '正式' },
+    ],
+  };
+
+  /* =============================================================
+     STATE · 全局状态
+     ============================================================= */
+  const state = {
+    participantId: '', participantIdProvided: false,
+    participantGender: '', participantAge: '',
+    participantHandedness: '', participantEducation: '',
+
+    currentBlockIdx: 0,
+    currentTrialIdx: 0,
+    trials: [],           // 当前 block 的试次序列
+    allTrials: [],        // 全局所有试次记录
+
+    phase: 'idle',        // 'idle' | 'iti' | 'stimulus' | 'feedback'
+    stimOnsetTs: 0,
+    responded: false,
+    timeoutTimerId: null,
+    timeoutBarTimerId: null,
+    expStartTs: 0,
+    locked: false,
+  };
+
+  /* =============================================================
+     工具
+     ============================================================= */
+  const $id = id => document.getElementById(id);
+  function showPage(id) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    $id(id).classList.add('active');
+    window.scrollTo(0, 0);
+  }
+  function pad2(n) { return n < 10 ? '0'+n : ''+n; }
+  function nowStamp() {
+    const d = new Date();
+    return d.getFullYear()+pad2(d.getMonth()+1)+pad2(d.getDate())
+      +'_'+pad2(d.getHours())+pad2(d.getMinutes())+pad2(d.getSeconds());
+  }
+  function sanitizeFilename(s) {
+    return String(s).replace(/[^a-zA-Z0-9_\-]/g,'_').slice(0,32)||'anon';
+  }
+  function escapeCSV(v) {
+    const s = v===null||v===undefined?'':String(v);
+    return s.includes(',')||s.includes('"')||s.includes('\n')
+      ? '"'+s.replace(/"/g,'""')+'"' : s;
+  }
+  function shuffle(arr) {
+    for (let i=arr.length-1;i>0;i--) {
+      const j=Math.floor(Math.random()*(i+1));
+      [arr[i],arr[j]]=[arr[j],arr[i]];
+    }
+    return arr;
+  }
+  function colorById(id) { return CONFIG.COLORS.find(c=>c.id===id); }
+  function mean(arr) { return arr.length ? arr.reduce((a,b)=>a+b,0)/arr.length : null; }
+
+  /* =============================================================
+     Web Audio · 音效
+     ============================================================= */
+  let audioCtx = null, soundEnabled = true;
+  function ensureAudio() {
+    if (!audioCtx) {
+      try { audioCtx = new (window.AudioContext||window.webkitAudioContext)(); }
+      catch(e) { return null; }
+    }
+    if (audioCtx.state==='suspended') audioCtx.resume();
+    return audioCtx;
+  }
+
+  // 正确：明亮双音上行
+  function playCorrect() {
+    if (!soundEnabled) return;
+    const ctx = ensureAudio(); if (!ctx) return;
+    const t = ctx.currentTime;
+    [880, 1320].forEach((f,i) => {
+      const o = ctx.createOscillator(); o.type='sine'; o.frequency.value=f;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0, t+i*0.06);
+      g.gain.linearRampToValueAtTime(0.14, t+i*0.06+0.01);
+      g.gain.exponentialRampToValueAtTime(0.001, t+i*0.06+0.22);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(t+i*0.06); o.stop(t+i*0.06+0.24);
+    });
+  }
+
+  // 错误：下行撞墙声
+  function playWrong() {
+    if (!soundEnabled) return;
+    const ctx = ensureAudio(); if (!ctx) return;
+    const t = ctx.currentTime;
+    const o = ctx.createOscillator(); o.type='sine';
+    o.frequency.setValueAtTime(400, t);
+    o.frequency.exponentialRampToValueAtTime(160, t+0.22);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.18, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t+0.28);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(t); o.stop(t+0.3);
+  }
+
+  // Block 完成：欢快琶音
+  function playLevelUp() {
+    if (!soundEnabled) return;
+    const ctx = ensureAudio(); if (!ctx) return;
+    const t = ctx.currentTime;
+    [523,659,784,1047].forEach((f,i) => {
+      const o = ctx.createOscillator(); o.type='triangle'; o.frequency.value=f;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0, t+i*0.1);
+      g.gain.linearRampToValueAtTime(0.14, t+i*0.1+0.02);
+      g.gain.exponentialRampToValueAtTime(0.001, t+i*0.1+0.42);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(t+i*0.1); o.stop(t+i*0.1+0.46);
+    });
+  }
+
+  /* =============================================================
+     试次序列生成
+     ============================================================= */
+  /**
+   * 生成 3 × trialsPerCondition 个平衡试次
+   * 相容：word = inkColor
+   * 不相容：word ≠ inkColor（每种 ink 颜色各 trialsPerCondition/4 次）
+   * 中性：●●● inkColor（每种 ink 颜色各 trialsPerCondition/4 次）
+   */
+  function generateTrials(trialsPerCondition) {
+    const colors = CONFIG.COLORS;
+    const repsPerColor = Math.max(1, Math.floor(trialsPerCondition / colors.length));
+    const trials = [];
+
+    // 相容
+    colors.forEach(c => {
+      for (let r=0; r<repsPerColor; r++) {
+        trials.push({ word: c.name, wordColorId: c.id, inkColorId: c.id, condition: 'congruent', correctId: c.id });
+      }
+    });
+
+    // 不相容：每种 ink 颜色，词来自其他颜色（循环分配）
+    colors.forEach((inkC, ci) => {
+      const wordColors = colors.filter(c=>c.id!==inkC.id);
+      for (let r=0; r<repsPerColor; r++) {
+        const wc = wordColors[r % wordColors.length];
+        trials.push({ word: wc.name, wordColorId: wc.id, inkColorId: inkC.id, condition: 'incongruent', correctId: inkC.id });
+      }
+    });
+
+    // 中性
+    colors.forEach(c => {
+      for (let r=0; r<repsPerColor; r++) {
+        trials.push({ word: CONFIG.NEUTRAL_STIM, wordColorId: null, inkColorId: c.id, condition: 'neutral', correctId: c.id });
+      }
+    });
+
+    return shuffle(trials);
+  }
+
+  /* =============================================================
+     欢迎页
+     ============================================================= */
+  document.querySelectorAll('.radio-group').forEach(group => {
+    group.addEventListener('change', () => {
+      group.querySelectorAll('.radio-chip').forEach(chip => {
+        chip.classList.toggle('checked', !!chip.querySelector('input')?.checked);
+      });
+    });
+  });
+
+  $id('toInstrBtn').addEventListener('click', () => {
+    const errEl = $id('formError'); errEl.textContent = '';
+    const idRaw = $id('pidInput').value.trim();
+    if (idRaw.length > 40) { errEl.textContent = '编号过长（最多 40 字符）'; return; }
+    state.participantIdProvided = idRaw.length > 0;
+    state.participantId = idRaw || ('ANON_'+nowStamp());
+
+    const g = document.querySelector('input[name="gender"]:checked');
+    state.participantGender = g ? g.value : '';
+    const ageRaw = $id('ageInput').value.trim();
+    if (ageRaw) {
+      const a = Number(ageRaw);
+      if (!Number.isFinite(a)||a<1||a>120||!Number.isInteger(a)) {
+        errEl.textContent = '年龄请填 1–120 之间的整数，或留空'; return;
+      }
+      state.participantAge = String(a);
+    } else { state.participantAge = ''; }
+    const h = document.querySelector('input[name="hand"]:checked');
+    state.participantHandedness = h ? h.value : '';
+    state.participantEducation = $id('eduInput').value || '';
+
+    showPage('instructions-page');
+    renderInstrDemo();
+  });
+  $id('pidInput').addEventListener('keydown', e => { if (e.key==='Enter') $id('toInstrBtn').click(); });
+
+  /* =============================================================
+     说明页示意图
+     ============================================================= */
+  function renderInstrDemo() {
+    const colors = CONFIG.COLORS;
+    const green = colors.find(c=>c.id==='green');
+    const red   = colors.find(c=>c.id==='red');
+    const blue  = colors.find(c=>c.id==='blue');
+
+    // 相容：绿色的"绿"
+    $id('demoCong').textContent  = green.name;
+    $id('demoCong').style.color  = green.hex;
+
+    // 不相容：红色的"绿"（词=绿，颜色=红）
+    $id('demoIncong').textContent = green.name;
+    $id('demoIncong').style.color = red.hex;
+
+    // 中性：蓝色的"●●●"
+    $id('demoNeut').textContent  = CONFIG.NEUTRAL_STIM;
+    $id('demoNeut').style.color  = blue.hex;
+  }
+
+  $id('toBlockBtn').addEventListener('click', () => {
+    state.currentBlockIdx = 0;
+    state.allTrials = [];
+    state.expStartTs = Date.now();
+    showBlockIntro();
+  });
+
+  /* =============================================================
+     Block 过渡页
+     ============================================================= */
+  const BLOCK_EMOJIS    = ['🌱', '🌟'];
+  const BLOCK_DESCS     = [
+    '先来 12 次热身——每次反应后会告诉你对不对。',
+    '真正的挑战来了！共 60 次，不再有逐次反馈，加油！🔥',
+  ];
+
+  function showBlockIntro() {
+    const b = CONFIG.BLOCKS[state.currentBlockIdx];
+    $id('introEmoji').textContent = BLOCK_EMOJIS[state.currentBlockIdx] || '🎯';
+    const badge = $id('introBadge');
+    badge.textContent = b.type === 'practice' ? '🌱 练习阶段' : '🏆 正式测试';
+    badge.className = 'block-intro-badge ' + b.type;
+    $id('introTitle').textContent = b.type === 'practice' ? '先热热身！' : '全力以赴！';
+    $id('introDesc').textContent = BLOCK_DESCS[state.currentBlockIdx] || '';
+    const n = b.trialsPerCondition * 3;
+    $id('introMeta').textContent = `${n} 试次 · ${b.type==='practice'?'有反馈':'无逐次反馈'}`;
+
+    // 进度点
+    const dotsEl = $id('blockDots');
+    dotsEl.innerHTML = '';
+    CONFIG.BLOCKS.forEach((_,i) => {
+      const d = document.createElement('div');
+      d.className = 'block-dot';
+      if (i < state.currentBlockIdx) d.classList.add('done');
+      if (i === state.currentBlockIdx) d.classList.add('active');
+      dotsEl.appendChild(d);
+    });
+
+    showPage('block-intro-page');
+  }
+
+  $id('startBlockBtn').addEventListener('click', () => {
+    const b = CONFIG.BLOCKS[state.currentBlockIdx];
+    state.trials = generateTrials(b.trialsPerCondition);
+    state.currentTrialIdx = 0;
+    state.locked = false;
+
+    // HUD 初始化
+    const total = state.trials.length;
+    const badge = $id('hudBadge');
+    badge.textContent = b.label;
+    badge.className = 'hud-block-badge ' + b.type;
+    updateHUD(0, total);
+
+    showPage('task-page');
+    setTimeout(runTrial, 600);
+  });
+
+  /* =============================================================
+     HUD 更新
+     ============================================================= */
+  function updateHUD(trialIdx, total) {
+    const pct = total > 0 ? (trialIdx / total * 100).toFixed(1) : 0;
+    $id('hudProgressFill').style.width = pct + '%';
+    $id('hudProgressLabel').textContent = `Trial ${trialIdx+1} / ${total}`;
+    $id('hudCounter').textContent = `${trialIdx+1} / ${total}`;
+  }
+
+  /* =============================================================
+     试次循环
+     ============================================================= */
+  function runTrial() {
+    if (state.locked) return;
+    const b = CONFIG.BLOCKS[state.currentBlockIdx];
+    if (state.currentTrialIdx >= state.trials.length) { endBlock(); return; }
+
+    const trial = state.trials[state.currentTrialIdx];
+    updateHUD(state.currentTrialIdx, state.trials.length);
+
+    state.phase = 'iti';
+    state.responded = false;
+
+    // 隐藏上一次反馈
+    hideFeedback();
+    $id('stimWord').textContent = '';
+
+    setTimeout(() => {
+      // 显示刺激
+      state.phase = 'stimulus';
+      const inkColor = colorById(trial.inkColorId);
+      const stim = $id('stimWord');
+      stim.textContent = trial.word;
+      stim.style.color = inkColor.hex;
+
+      // 卡片弹出动画
+      const card = $id('stimCard');
+      card.classList.remove('pop-anim');
+      void card.offsetWidth;
+      card.classList.add('pop-anim');
+
+      state.stimOnsetTs = Date.now();
+
+      // 启动超时进度条
+      startTimeoutBar();
+
+      // 超时计时器
+      state.timeoutTimerId = setTimeout(() => {
+        if (state.phase !== 'stimulus') return;
+        handleResponse(null); // null = timeout
+      }, CONFIG.MAX_RT_MS);
+
+    }, CONFIG.ITI_MS);
+  }
+
+  /* =============================================================
+     超时进度条
+     ============================================================= */
+  function startTimeoutBar() {
+    const bar  = $id('timeoutBar');
+    const fill = $id('timeoutFill');
+    bar.style.display = 'block';
+    fill.style.transition = 'none';
+    fill.style.width = '100%';
+    void fill.offsetWidth;
+    fill.style.transition = `width ${CONFIG.MAX_RT_MS}ms linear`;
+    fill.style.width = '0%';
+  }
+  function stopTimeoutBar() {
+    const bar = $id('timeoutBar');
+    bar.style.display = 'none';
+    $id('timeoutFill').style.transition = 'none';
+    $id('timeoutFill').style.width = '100%';
+  }
+
+  /* =============================================================
+     响应处理
+     ============================================================= */
+  function handleResponse(responseColorId) {
+    if (state.phase !== 'stimulus') return;
+    state.phase = 'feedback';
+    state.responded = true;
+
+    // 停止超时计时器
+    clearTimeout(state.timeoutTimerId);
+    stopTimeoutBar();
+
+    const rt = responseColorId !== null ? Math.round(Date.now() - state.stimOnsetTs) : null;
+    const trial = state.trials[state.currentTrialIdx];
+    const isCorrect = responseColorId !== null && responseColorId === trial.correctId;
+    const isTimeout = responseColorId === null;
+    const outcome   = isTimeout ? 'timeout' : (isCorrect ? 'correct' : 'error');
+
+    // 按钮 flash 动画
+    if (responseColorId) {
+      const btn = document.querySelector(`.resp-btn[data-color="${responseColorId}"]`);
+      if (btn) {
+        btn.classList.remove('flash');
+        void btn.offsetWidth;
+        btn.classList.add('flash');
+        setTimeout(() => btn.classList.remove('flash'), 300);
+      }
+    }
+
+    // 记录
+    const b = CONFIG.BLOCKS[state.currentBlockIdx];
+    const rec = {
+      participantId:   state.participantId,
+      blockId:         b.id,
+      blockType:       b.type,
+      trialInBlock:    state.currentTrialIdx + 1,
+      trialGlobal:     state.allTrials.length + 1,
+      word:            trial.word,
+      inkColorId:      trial.inkColorId,
+      inkColorName:    colorById(trial.inkColorId).name,
+      wordColorId:     trial.wordColorId || '',
+      condition:       trial.condition,
+      correctColorId:  trial.correctId,
+      responseColorId: responseColorId || '',
+      outcome,
+      isCorrect:       isCorrect ? 1 : 0,
+      rtMs:            rt !== null ? rt : '',
+      stimOnsetUnix:   state.stimOnsetTs,
+      responseUnix:    responseColorId !== null ? Date.now() : '',
+      tMsSinceStart:   state.stimOnsetTs - state.expStartTs,
+    };
+    state.allTrials.push(rec);
+
+    // 播放音效（仅练习阶段）
+    if (b.type === 'practice') {
+      if (isTimeout) {}
+      else if (isCorrect) playCorrect();
+      else playWrong();
+    }
+
+    // 显示反馈（仅练习阶段）
+    if (b.type === 'practice') {
+      showPracticeFeedback(outcome, trial.correctId);
+      setTimeout(() => {
+        state.currentTrialIdx++;
+        runTrial();
+      }, CONFIG.FEEDBACK_MS);
+    } else {
+      // 正式：直接下一次
+      state.currentTrialIdx++;
+      setTimeout(runTrial, 60);
+    }
+  }
+
+  function showPracticeFeedback(outcome, correctId) {
+    const ov = $id('feedbackOverlay');
+    const correctColor = colorById(correctId);
+    ov.className = 'feedback-overlay visible ' + (outcome === 'correct' ? 'correct' : outcome === 'timeout' ? 'timeout' : 'wrong');
+
+    if (outcome === 'correct') {
+      $id('feedbackIcon').textContent  = '✓';
+      $id('feedbackLabel').textContent = '棒极了！';
+      $id('feedbackHint').textContent  = '';
+    } else if (outcome === 'timeout') {
+      $id('feedbackIcon').textContent  = '⏰';
+      $id('feedbackLabel').textContent = '太慢啦，再快一点！';
+      $id('feedbackHint').textContent  = `正确答案：${correctColor.name}`;
+    } else {
+      $id('feedbackIcon').textContent  = '✗';
+      $id('feedbackLabel').textContent = '不对哦！';
+      $id('feedbackHint').textContent  = `应该按「${correctColor.name}」`;
+    }
+  }
+
+  function hideFeedback() {
+    $id('feedbackOverlay').className = 'feedback-overlay';
+  }
+
+  /* =============================================================
+     键盘 + 按钮事件
+     ============================================================= */
+  document.addEventListener('keydown', e => {
+    if (state.phase !== 'stimulus') return;
+    const c = CONFIG.COLORS.find(col => col.key === e.key);
+    if (c) { e.preventDefault(); handleResponse(c.id); }
+  });
+
+  document.querySelectorAll('.resp-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (state.phase !== 'stimulus') return;
+      handleResponse(btn.dataset.color);
+    });
+    btn.addEventListener('touchend', e => {
+      e.preventDefault();
+      if (state.phase !== 'stimulus') return;
+      handleResponse(btn.dataset.color);
+    }, { passive: false });
+  });
+
+  /* =============================================================
+     Block 结束
+     ============================================================= */
+  function endBlock() {
+    state.locked = true;
+    $id('stimWord').textContent = '';
+    hideFeedback();
+    stopTimeoutBar();
+    playLevelUp();
+
+    setTimeout(() => {
+      state.locked = false;
+      state.currentBlockIdx++;
+      if (state.currentBlockIdx < CONFIG.BLOCKS.length) {
+        showBlockIntro();
+      } else {
+        showResults();
+      }
+    }, 1300);
+  }
+
+  /* =============================================================
+     静音开关
+     ============================================================= */
+  $id('soundToggle').addEventListener('click', () => {
+    soundEnabled = !soundEnabled;
+    $id('soundToggle').classList.toggle('muted', !soundEnabled);
+    $id('soundToggle').querySelector('.sound-state').textContent = soundEnabled ? 'ON' : 'OFF';
+    if (soundEnabled) ensureAudio();
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key?.toLowerCase()==='m' && !e.target.matches('input,textarea,select')) {
+      $id('soundToggle').click();
+    }
+  });
+
+  /* =============================================================
+     结果计算
+     ============================================================= */
+  function computeConditionStats(condition, blockType='test') {
+    const trials = state.allTrials.filter(t => t.condition===condition && t.blockType===blockType);
+    const correct  = trials.filter(t => t.outcome==='correct');
+    const errors   = trials.filter(t => t.outcome==='error');
+    const timeouts = trials.filter(t => t.outcome==='timeout');
+    const rts      = correct.map(t => t.rtMs).filter(r => r!=='');
+    const meanRt   = mean(rts);
+    const acc      = trials.length > 0 ? correct.length / trials.length : null;
+    return { n: trials.length, nCorrect: correct.length, nError: errors.length, nTimeout: timeouts.length, meanRt, acc };
+  }
+
+  function showResults() {
+    showPage('results-page');
+
+    const s_cong   = computeConditionStats('congruent');
+    const s_neut   = computeConditionStats('neutral');
+    const s_incong = computeConditionStats('incongruent');
+
+    // Stroop 效应 = RT(incong) - RT(cong)
+    let stroopEffect = null;
+    if (s_incong.meanRt !== null && s_cong.meanRt !== null) {
+      stroopEffect = Math.round(s_incong.meanRt - s_cong.meanRt);
+    }
+
+    // 促进效应 = RT(neut) - RT(cong)
+    let facilitation = null;
+    if (s_neut.meanRt !== null && s_cong.meanRt !== null) {
+      facilitation = Math.round(s_neut.meanRt - s_cong.meanRt);
+    }
+
+    // 总准确率
+    const allTestTrials = state.allTrials.filter(t => t.blockType==='test');
+    const overallAcc = allTestTrials.length > 0
+      ? allTestTrials.filter(t=>t.outcome==='correct').length / allTestTrials.length : null;
+
+    // 星级
+    const starsEarned = overallAcc !== null
+      ? (overallAcc >= 0.9 ? 3 : overallAcc >= 0.75 ? 2 : 1) : 1;
+    ['star1','star2','star3'].forEach((id,i) => {
+      const el = $id(id);
+      if (i < starsEarned) {
+        setTimeout(() => el.classList.add('lit'), 200 + i * 250);
+      }
+    });
+
+    // 标题
+    const titles = ['继续努力哦！', '不错哦！👍', '太厉害了！🏆'];
+    $id('resultsTitle').textContent = titles[starsEarned - 1];
+    $id('resultsSub').textContent = overallAcc !== null
+      ? `正确率 ${(overallAcc*100).toFixed(1)}%，以下是你的成绩分析 👀` : '以下是你的成绩分析 👀';
+
+    // Stroop 效应卡
+    $id('stroopEffectVal').textContent = stroopEffect !== null
+      ? (stroopEffect > 0 ? '+' : '') + stroopEffect : '—';
+
+    const descParts = [];
+    if (stroopEffect !== null) {
+      if (stroopEffect > 0) {
+        descParts.push(`不相容条件比相容条件慢了 ${stroopEffect} ms——这正是 Stroop 干扰效应！😱`);
+      } else {
+        descParts.push(`相容与不相容条件的 RT 差异为 ${stroopEffect} ms，干扰效应较小。`);
+      }
+    }
+    if (facilitation !== null && facilitation > 0) {
+      descParts.push(`中性条件比相容条件慢了 ${facilitation} ms，说明相容条件还有 Stroop 促进效应（词义"帮"了颜色命名）。`);
+    }
+    $id('stroopDesc').textContent = descParts.join(' ') || '完成正式测试后，Stroop 效应将在此显示。';
+
+    // 三个 RT 卡片
+    $id('rtCong').textContent  = s_cong.meanRt  !== null ? Math.round(s_cong.meanRt)  : '—';
+    $id('rtNeut').textContent  = s_neut.meanRt  !== null ? Math.round(s_neut.meanRt)  : '—';
+    $id('rtIncong').textContent= s_incong.meanRt!== null ? Math.round(s_incong.meanRt): '—';
+
+    // 条形图
+    renderRTChart(s_cong.meanRt, s_neut.meanRt, s_incong.meanRt);
+
+    // 明细表
+    renderDetailTable(s_cong, s_neut, s_incong, facilitation, stroopEffect);
+  }
+
+  function renderRTChart(rtC, rtN, rtI) {
+    const svg = $id('rtChart');
+    const W = svg.clientWidth || 600;
+    const H = 200;
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+
+    const vals = [rtC, rtN, rtI];
+    const labels = ['相容', '中性', '不相容'];
+    const colors  = ['#38C47A', '#3DAAFF', '#FF5E7A'];
+    const shadows  = ['#159A52', '#0072CC', '#CC1A3A'];
+    const maxVal  = Math.max(...vals.filter(Boolean), 1000);
+
+    const padL=44, padR=20, padT=14, padB=36;
+    const chartW = W-padL-padR;
+    const chartH = H-padT-padB;
+    const barW   = Math.min(80, chartW/3/2);
+    const bandW  = chartW/3;
+
+    let grid='', bars='';
+
+    // Gridlines at 0, 250, 500, 750
+    [0,250,500,750].filter(v=>v<=maxVal*1.1).forEach(v => {
+      const y = padT + chartH - (v/maxVal)*chartH;
+      grid += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="rgba(0,0,0,0.06)" stroke-width="1"/>`;
+      grid += `<text x="${padL-6}" y="${y+4}" text-anchor="end" font-family="Quicksand,sans-serif" font-size="10" fill="rgba(0,0,0,0.25)">${v}</text>`;
+    });
+
+    vals.forEach((v, i) => {
+      if (!v) return;
+      const bH = Math.max(6, (v/maxVal)*chartH);
+      const x  = padL + i*bandW + (bandW-barW)/2;
+      const y  = padT + chartH - bH;
+      bars += `<rect x="${x}" y="${y}" width="${barW}" height="${bH}" fill="${colors[i]}" rx="8"/>`;
+      bars += `<rect x="${x}" y="${y+bH-6}" width="${barW}" height="6" fill="${shadows[i]}" rx="0"/>`;
+      bars += `<text x="${x+barW/2}" y="${y-6}" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="13" font-weight="700" fill="${colors[i]}">${Math.round(v)}</text>`;
+      bars += `<text x="${x+barW/2}" y="${H-padB+18}" text-anchor="middle" font-family="Quicksand,sans-serif" font-size="12" font-weight="700" fill="rgba(0,0,0,0.45)">${labels[i]}</text>`;
+    });
+
+    const yLabel = `<text x="11" y="${padT+chartH/2}" text-anchor="middle" font-family="Quicksand,sans-serif" font-size="10" fill="rgba(0,0,0,0.3)" transform="rotate(-90 11 ${padT+chartH/2})">RT (ms)</text>`;
+
+    svg.innerHTML = grid + bars + yLabel;
+  }
+
+  function renderDetailTable(sc, sn, si, facilitation, stroopEffect) {
+    const body = $id('detailBody');
+    body.innerHTML = '';
+    const rows = [
+      { cls:'td-cong',  label:'相容 (Congruent)',    s:sc, note: facilitation!==null ? `促进 ${facilitation>0?'+':''}${facilitation}ms` : '' },
+      { cls:'td-neut',  label:'中性 (Neutral)',       s:sn, note: '' },
+      { cls:'td-incong',label:'不相容 (Incongruent)', s:si, note: stroopEffect!==null ? `干扰 +${Math.abs(stroopEffect)}ms` : '' },
+    ];
+    rows.forEach(r => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td class="${r.cls}">${r.label}</td>
+        <td>${r.s.n}</td>
+        <td>${r.s.nCorrect}</td>
+        <td>${r.s.nError}</td>
+        <td>${r.s.nTimeout}</td>
+        <td>${r.s.acc!==null ? (r.s.acc*100).toFixed(1)+'%' : '—'}</td>
+        <td>${r.s.meanRt!==null ? Math.round(r.s.meanRt) : '—'}</td>
+        <td style="font-weight:700;color:var(--ink-soft)">${r.note}</td>
+      `;
+      body.appendChild(tr);
+    });
+  }
+
+  /* =============================================================
+     CSV 导出
+     ============================================================= */
+  $id('exportBtn').addEventListener('click', exportCSV);
+
+  function exportCSV() {
+    const rows = [];
+
+    // —— 主试次表
+    rows.push(['# MAIN TABLE · 主试次表']);
+    rows.push(['participant_id','block_id','block_type','trial_in_block','trial_global',
+      'word','ink_color_id','ink_color_name','word_color_id','condition',
+      'correct_color_id','response_color_id','outcome','is_correct',
+      'rt_ms','stim_onset_unix_ms','response_unix_ms','t_ms_since_start']);
+    state.allTrials.forEach(t => {
+      rows.push([
+        t.participantId, t.blockId, t.blockType, t.trialInBlock, t.trialGlobal,
+        t.word, t.inkColorId, t.inkColorName, t.wordColorId, t.condition,
+        t.correctColorId, t.responseColorId, t.outcome, t.isCorrect,
+        t.rtMs, t.stimOnsetUnix, t.responseUnix, t.tMsSinceStart,
+      ]);
+    });
+
+    // —— 分条件汇总（正式 block）
+    rows.push([]); rows.push(['# CONDITION SUMMARY · 分条件汇总（正式测试）']);
+    rows.push(['condition','n_trials','n_correct','n_error','n_timeout','accuracy','mean_rt_ms_correct']);
+    ['congruent','neutral','incongruent'].forEach(cond => {
+      const s = computeConditionStats(cond);
+      rows.push([cond, s.n, s.nCorrect, s.nError, s.nTimeout,
+        s.acc!==null?s.acc.toFixed(4):'',
+        s.meanRt!==null?s.meanRt.toFixed(2):'']);
+    });
+
+    // —— Stroop 效应
+    rows.push([]); rows.push(['# STROOP EFFECT · 斯特鲁普效应（正式测试）']);
+    const sc = computeConditionStats('congruent');
+    const sn = computeConditionStats('neutral');
+    const si = computeConditionStats('incongruent');
+    const stroopEffect   = sc.meanRt!==null&&si.meanRt!==null ? si.meanRt-sc.meanRt : null;
+    const facilitation   = sc.meanRt!==null&&sn.meanRt!==null ? sn.meanRt-sc.meanRt : null;
+    rows.push(['stroop_effect_ms',  stroopEffect!==null  ? stroopEffect.toFixed(2)  : '']);
+    rows.push(['facilitation_ms',   facilitation!==null  ? facilitation.toFixed(2)  : '']);
+    rows.push(['rt_congruent_ms',   sc.meanRt!==null     ? sc.meanRt.toFixed(2)     : '']);
+    rows.push(['rt_neutral_ms',     sn.meanRt!==null     ? sn.meanRt.toFixed(2)     : '']);
+    rows.push(['rt_incongruent_ms', si.meanRt!==null     ? si.meanRt.toFixed(2)     : '']);
+
+    // —— 元数据
+    rows.push([]); rows.push(['# METADATA · 元数据']);
+    rows.push(['participant_id',         state.participantId]);
+    rows.push(['participant_id_provided', state.participantIdProvided?'1':'0']);
+    rows.push(['participant_gender',      state.participantGender||'']);
+    rows.push(['participant_age',         state.participantAge||'']);
+    rows.push(['participant_handedness',  state.participantHandedness||'']);
+    rows.push(['participant_education',   state.participantEducation||'']);
+    rows.push(['total_trials',            state.allTrials.length]);
+    rows.push(['max_rt_ms',               CONFIG.MAX_RT_MS]);
+    rows.push(['iti_ms',                  CONFIG.ITI_MS]);
+    rows.push(['neutral_stimulus',        CONFIG.NEUTRAL_STIM]);
+    rows.push(['color_pool',              CONFIG.COLORS.map(c=>c.name).join(';')]);
+    rows.push(['experiment_start_iso',    new Date(state.expStartTs).toISOString()]);
+    rows.push(['experiment_end_iso',      new Date().toISOString()]);
+    rows.push(['user_agent',              navigator.userAgent]);
+    rows.push(['screen_width',            screen.width]);
+    rows.push(['screen_height',           screen.height]);
+
+    const csv = rows.map(r => r.map(escapeCSV).join(',')).join('\r\n');
+    const blob = new Blob(['\ufeff'+csv], { type:'text/csv;charset=utf-8;' });
+    const url  = URL.createObjectURL(blob);
+    const a    = document.createElement('a');
+    a.href = url;
+    a.download = 'STROOP_'+sanitizeFilename(state.participantId)+'_'+nowStamp()+'.csv';
+    document.body.appendChild(a); a.click();
+    setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 100);
+  }
+
+  /* =============================================================
+     重新开始
+     ============================================================= */
+  $id('restartBtn').addEventListener('click', () => {
+    if (!confirm('确定重新开始？建议先导出 CSV 保存数据哦！')) return;
+    Object.assign(state, {
+      participantId:'', participantIdProvided:false,
+      participantGender:'', participantAge:'', participantHandedness:'', participantEducation:'',
+      currentBlockIdx:0, currentTrialIdx:0, trials:[], allTrials:[],
+      phase:'idle', stimOnsetTs:0, responded:false, expStartTs:0, locked:false,
+    });
+    clearTimeout(state.timeoutTimerId);
+    $id('pidInput').value=''; $id('ageInput').value=''; $id('eduInput').value='';
+    document.querySelectorAll('input[name="gender"],input[name="hand"]').forEach(r=>r.checked=false);
+    document.querySelectorAll('.radio-chip').forEach(c=>c.classList.remove('checked'));
+    $id('formError').textContent='';
+    ['star1','star2','star3'].forEach(id=>$id(id).classList.remove('lit'));
+    showPage('welcome-page');
+  });
+
+  /* =============================================================
+     AudioContext 预激活
+     ============================================================= */
+  const prime = () => { if (soundEnabled) ensureAudio(); };
+  document.addEventListener('click', prime, { once:false });
+  document.addEventListener('keydown', prime, { once:false });
+
+})();
+</script>
+</body>
+</html>
